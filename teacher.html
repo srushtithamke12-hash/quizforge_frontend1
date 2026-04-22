@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Teacher Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a1628;
+    --bg2: #0d1f3c;
+    --bg3: #112244;
+    --card: #0f1e38;
+    --card2: #162240;
+    --accent: #f5b800;
+    --accent2: #00d4aa;
+    --accent3: #4f8ef7;
+    --text: #e8f0fe;
+    --text2: #8ba5cc;
+    --border: rgba(79,142,247,0.18);
+    --shadow: 0 8px 40px rgba(0,0,0,0.5);
+    --radius: 16px;
+    --radius2: 10px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--accent3);border-radius:3px}
+
+  /* ===== UTILITY ===== */
+  .hidden{display:none!important}
+  .page{min-height:100vh}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:none;border-radius:50px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;transition:all .25s;text-decoration:none}
+  .btn-primary{background:var(--accent);color:#0a1628}
+  .btn-primary:hover{background:#ffc929;transform:translateY(-2px);box-shadow:0 6px 24px rgba(245,184,0,.35)}
+  .btn-secondary{background:transparent;color:var(--text);border:1.5px solid var(--border)}
+  .btn-secondary:hover{border-color:var(--accent3);color:var(--accent3)}
+  .btn-teal{background:var(--accent2);color:#0a1628}
+  .btn-teal:hover{background:#00e8bb;transform:translateY(-2px)}
+  .btn-danger{background:#e74c3c;color:#fff}
+  .btn-danger:hover{background:#ff6b6b}
+  .btn-sm{padding:6px 16px;font-size:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:.5px}
+  .badge-accent{background:rgba(245,184,0,.15);color:var(--accent)}
+  .badge-teal{background:rgba(0,212,170,.15);color:var(--accent2)}
+  .badge-blue{background:rgba(79,142,247,.15);color:var(--accent3)}
+  .badge-red{background:rgba(231,76,60,.15);color:#e74c3c}
+  .input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius2);padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .2s}
+  .input:focus{border-color:var(--accent3)}
+  .input::placeholder{color:var(--text2)}
+  .label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--text2)}
+  .form-group{margin-bottom:18px}
+  select.input option{background:var(--bg2)}
+  textarea.input{resize:vertical;min-height:80px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+  @media(max-width:768px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  /* ===== NAVBAR ===== */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;height:70px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,22,40,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+  .nav-logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;text-decoration:none;color:var(--text)}
+  .nav-logo span{color:var(--accent)}
+  .nav-logo-icon{width:38px;height:38px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .nav-links{display:flex;align-items:center;gap:30px}
+  .nav-links a{color:var(--text2);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-actions{display:flex;gap:12px;align-items:center}
+
+  /* ===== DASHBOARD LAYOUT ===== */
+  .dash-layout{display:flex;min-height:100vh;padding-top:70px}
+  .sidebar{width:240px;background:var(--card);border-right:1px solid var(--border);padding:28px 16px;position:fixed;top:70px;bottom:0;overflow-y:auto;transition:transform .3s}
+  .sidebar-section{margin-bottom:28px}
+  .sidebar-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:10px;padding:0 12px}
+  .sidebar-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text2);transition:all .2s;margin-bottom:2px;text-decoration:none}
+  .sidebar-item:hover{background:var(--card2);color:var(--text)}
+  .sidebar-item.active{background:rgba(245,184,0,.1);color:var(--accent);font-weight:600}
+  .sidebar-item .icon{font-size:18px;width:20px;text-align:center}
+  .dash-content{margin-left:240px;flex:1;padding:36px;min-height:calc(100vh - 70px)}
+  .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+  .dash-header h1{font-size:26px;font-weight:800}
+  .dash-header p{color:var(--text2);font-size:14px;margin-top:4px}
+  .stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:32px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden}
+  .stat-card::after{content:attr(data-icon);position:absolute;right:16px;top:16px;font-size:32px;opacity:.15}
+  .stat-card-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+  .stat-card-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--text)}
+  .stat-card-sub{font-size:12px;color:var(--text2);margin-top:6px}
+
+  /* ===== QUIZ LIST ===== */
+  .quiz-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;transition:all .25s}
+  .quiz-card:hover{border-color:rgba(79,142,247,.35);transform:translateX(4px)}
+  .quiz-card-info h3{font-size:16px;font-weight:700;margin-bottom:6px}
+  .quiz-card-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .quiz-card-meta span{font-size:12px;color:var(--text2)}
+  .quiz-card-actions{display:flex;gap:8px;flex-shrink:0}
+
+  /* ===== QUIZ BUILDER ===== */
+  .question-block{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;margin-bottom:16px;position:relative}
+  .question-num{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .option-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .option-radio{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+  .remove-q{position:absolute;top:16px;right:16px;background:rgba(231,76,60,.15);border:none;color:#e74c3c;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .remove-q:hover{background:rgba(231,76,60,.3)}
+
+  /* ===== LEADERBOARD ===== */
+  .lb-row{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:var(--radius2);margin-bottom:8px;background:var(--card);border:1px solid var(--border);transition:all .2s}
+  .lb-row:hover{border-color:rgba(79,142,247,.35)}
+  .lb-rank{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;width:36px;text-align:center;flex-shrink:0}
+  .lb-rank.gold{color:var(--accent)}
+  .lb-rank.silver{color:#adb5bd}
+  .lb-rank.bronze{color:#cd7f32}
+  .lb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .lb-name{flex:1;font-weight:600;font-size:14px}
+  .lb-score{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--accent)}
+
+  /* ===== TOAST ===== */
+  .toast{position:fixed;bottom:28px;right:28px;z-index:999;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;font-size:14px;box-shadow:var(--shadow);animation:slideInRight .3s ease;max-width:320px}
+  @keyframes slideInRight{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .toast.success{border-left:3px solid var(--accent2)}
+  .toast.error{border-left:3px solid #e74c3c}
+  .toast.info{border-left:3px solid var(--accent3)}
+
+  /* ===== TABLE ===== */
+  .table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse}
+  th{background:var(--card2);padding:12px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)}
+  td{padding:13px 16px;font-size:14px;border-bottom:1px solid rgba(255,255,255,.04)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,.02)}
+
+  /* responsive sidebar */
+  @media(max-width:900px){
+    .sidebar{transform:translateX(-100%)}
+    .dash-content{margin-left:0}
+    nav{padding:0 20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="main-nav">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-icon">🧠</div>
+    Quiz<span>Forge</span>
+  </a>
+  <div class="nav-links" id="nav-links">
+  </div>
+  <div class="nav-actions" id="nav-actions">
+  </div>
+</nav>
+
+<!-- ===== TEACHER DASHBOARD ===== -->
+<div id="page-teacher" class="page">
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-item active" onclick="sTeacherTab('overview')" id="t-tab-overview"><span class="icon">🏠</span> Overview</div>
+        <div class="sidebar-item" onclick="sTeacherTab('myquizzes')" id="t-tab-myquizzes"><span class="icon">📚</span> My Quizzes</div>
+        <div class="sidebar-item" onclick="sTeacherTab('create')" id="t-tab-create"><span class="icon">➕</span> Create Quiz</div>
+        <div class="sidebar-item" onclick="sTeacherTab('students')" id="t-tab-students"><span class="icon">👥</span> Student Performance</div>
+        <div class="sidebar-item" onclick="sTeacherTab('leaderboard')" id="t-tab-leaderboard"><span class="icon">🏆</span> Leaderboard</div>
+      </div>
+      <div class="sidebar-section" style="margin-top:auto">
+        <div class="sidebar-item" onclick="doLogout()"><span class="icon">🚪</span> Logout</div>
+      </div>
+    </div>
+    <div class="dash-content">
+      <!-- Teacher Overview -->
+      <div id="t-overview">
+        <div class="dash-header">
+          <div>
+            <h1 id="t-welcome">Teacher Dashboard 👨‍🏫</h1>
+            <p>Manage your quizzes and track student performance</p>
+          </div>
+          <button class="btn btn-primary" onclick="sTeacherTab('create')">+ Create Quiz</button>
+        </div>
+        <div class="stat-cards" id="t-stat-cards"></div>
+        <div>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Recent Quizzes</h3>
+          <div id="t-recent-quizzes"></div>
+        </div>
+      </div>
+
+      <!-- My Quizzes Tab -->
+      <div id="t-myquizzes" class="hidden">
+        <div class="dash-header">
+          <div><h1>My Quizzes</h1><p>Manage your created quizzes</p></div>
+          <button class="btn btn-primary" onclick="sTeacherTab('create')">+ New Quiz</button>
+        </div>
+        <div id="t-quiz-list"></div>
+      </div>
+
+      <!-- Create Quiz Tab -->
+      <div id="t-create" class="hidden">
+        <div class="dash-header">
+          <div><h1 id="create-title">Create New Quiz</h1><p>Build a quiz with multiple choice questions</p></div>
+        </div>
+        <div class="card" style="margin-bottom:24px">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Quiz Details</h3>
+          <input type="hidden" id="edit-quiz-id">
+          <div class="grid2">
+            <div class="form-group">
+              <label class="label">Quiz Title *</label>
+              <input class="input" id="q-title" placeholder="Enter quiz title">
+            </div>
+            <div class="form-group">
+              <label class="label">Subject *</label>
+              <select class="input" id="q-subject">
+                <option value="">Select Subject</option>
+                <option>Mathematics</option>
+                <option>Physics</option>
+                <option>Chemistry</option>
+                <option>Biology</option>
+                <option>History</option>
+                <option>Geography</option>
+                <option>English</option>
+                <option>Computer Science</option>
+                <option>General Knowledge</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="form-group">
+              <label class="label">Time Limit (minutes) *</label>
+              <input class="input" id="q-time" type="number" placeholder="e.g. 30" min="1" max="180">
+            </div>
+            <div class="form-group">
+              <label class="label">Difficulty</label>
+              <select class="input" id="q-difficulty">
+                <option>Easy</option>
+                <option selected>Medium</option>
+                <option>Hard</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">Description</label>
+            <textarea class="input" id="q-desc" placeholder="Describe this quiz..."></textarea>
+          </div>
+        </div>
+        <div id="questions-container"></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px">
+          <button class="btn btn-secondary" onclick="addQuestion()">+ Add Question</button>
+          <button class="btn btn-secondary" onclick="addRandomQuestions()">🎲 Generate Random Questions</button>
+        </div>
+        <div style="display:flex;gap:12px">
+          <button class="btn btn-primary" onclick="saveQuiz()" style="padding:14px 32px">Save Quiz ✓</button>
+          <button class="btn btn-secondary" onclick="resetQuizForm()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Student Performance -->
+      <div id="t-students" class="hidden">
+        <div class="dash-header">
+          <div><h1>Student Performance</h1><p>Monitor how students are doing</p></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Quiz</th><th>Subject</th><th>Score</th><th>%</th><th>Date</th></tr></thead>
+            <tbody id="t-perf-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Leaderboard (Teacher) -->
+      <div id="t-leaderboard" class="hidden">
+        <div class="dash-header"><div><h1>Leaderboard 🏆</h1><p>Top performing students</p></div></div>
+        <div style="margin-bottom:20px">
+          <select class="input" style="width:auto" id="t-lb-quiz-filter" onchange="renderTeacherLeaderboard()">
+            <option value="">All Quizzes</option>
+          </select>
+        </div>
+        <div id="t-lb-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container"></div>
+
+<script>
+// ===================== DATA STORE =====================
+const DB = {
+  get(k){try{return JSON.parse(localStorage.getItem('qf_'+k))||null}catch{return null}},
+  set(k,v){localStorage.setItem('qf_'+k,JSON.stringify(v))},
+  push(k,item){const arr=this.get(k)||[];arr.push(item);this.set(k,arr);return arr},
+};
+
+// ===================== STATE =====================
+let currentUser = null;
+let editingQuizId = null;
+let questionCount = 0;
+
+// ===================== QUESTION BANK =====================
+const QUESTION_BANK = {
+  'Mathematics': {
+    medium: [
+      {text:'What is 15% of 200?',options:['25','30','35','40'],correct:1},
+      {text:'Solve: 2³ × 2²',options:['2⁵','2⁶','10','32'],correct:0},
+      {text:'What is the sum of angles in a triangle?',options:['90°','180°','270°','360°'],correct:1},
+      {text:'Find the value: √144 = ?',options:['10','11','12','13'],correct:2},
+      {text:'Simplify: 3⁴ ÷ 3²',options:['3²','3¹','9','27'],correct:3},
+      {text:'What is 25% of 80?',options:['15','20','25','30'],correct:1},
+      {text:'Solve: x + 5 = 12, find x',options:['5','6','7','8'],correct:2},
+      {text:'Area of a circle = ?',options:['πr','2πr','πr²','2πr²'],correct:2},
+    ]
+  },
+  'Physics': {
+    medium: [
+      {text:'What is the SI unit of Force?',options:['Dyne','Newton','Pascal','Joule'],correct:1},
+      {text:'Speed of light in vacuum is approximately:',options:['3×10⁸ m/s','3×10⁹ m/s','3×10⁷ m/s','3×10¹⁰ m/s'],correct:0},
+      {text:'Density = Mass ÷ ?',options:['Weight','Length','Volume','Time'],correct:2},
+      {text:'What is the formula for Kinetic Energy?',options:['mgh','½mv²','Fs','ma'],correct:1},
+      {text:'Which is a vector quantity?',options:['Speed','Distance','Velocity','Temperature'],correct:2},
+      {text:'Hooke\'s Law states: F = ?',options:['kx','ma','mg','pv'],correct:0},
+    ]
+  },
+  'Chemistry': {
+    medium: [
+      {text:'What is the chemical symbol for Iron?',options:['Ir','Fe','In','Fr'],correct:1},
+      {text:'Atomic number of Oxygen is:',options:['6','7','8','9'],correct:2},
+      {text:'pH of pure water at 25°C is:',options:['6','7','8','9'],correct:1},
+      {text:'Which gas is produced by plants during photosynthesis?',options:['CO₂','N₂','O₂','H₂'],correct:2},
+      {text:'Valence electrons of Sodium are:',options:['1','2','6','7'],correct:0},
+      {text:'A compound with pH < 7 is:',options:['Neutral','Acidic','Alkaline','Salt'],correct:1},
+    ]
+  },
+  'Biology': {
+    medium: [
+      {text:'The powerhouse of the cell is:',options:['Nucleus','Mitochondria','Ribosome','Golgi'],correct:1},
+      {text:'How many chambers does a human heart have?',options:['2','3','4','5'],correct:2},
+      {text:'Which organelle is responsible for photosynthesis?',options:['Mitochondria','Chloroplast','Lysosome','Vacuole'],correct:1},
+      {text:'The structural unit of life is:',options:['Organ','Tissue','Cell','Molecule'],correct:2},
+      {text:'Hemoglobin contains which element?',options:['Copper','Iron','Zinc','Calcium'],correct:1},
+      {text:'Process of breaking down glucose for energy is:',options:['Photosynthesis','Respiration','Fermentation','Digestion'],correct:1},
+    ]
+  },
+  'History': {
+    medium: [
+      {text:'In what year did World War II end?',options:['1943','1944','1945','1946'],correct:2},
+      {text:'The French Revolution began in:',options:['1776','1789','1799','1804'],correct:1},
+      {text:'The Renaissance started in:',options:['Italy','France','Spain','Germany'],correct:0},
+      {text:'Magna Carta was signed in:',options:['1066','1215','1415','1511'],correct:1},
+      {text:'Who was the first President of USA?',options:['Jefferson','Washington','Madison','Adams'],correct:1},
+      {text:'The Silk Road was primarily for:',options:['Tourism','Trade','Migration','Warfare'],correct:1},
+    ]
+  },
+  'Geography': {
+    medium: [
+      {text:'Which is the largest continent?',options:['Africa','North America','Asia','Europe'],correct:2},
+      {text:'The Sahara Desert is in:',options:['South America','Africa','Asia','Australia'],correct:1},
+      {text:'Mount Everest is located in:',options:['Alps','Andes','Himalayas','Rockies'],correct:2},
+      {text:'Which country has the most islands?',options:['Japan','Indonesia','Philippines','Canada'],correct:1},
+      {text:'The Amazon River flows through:',options:['Africa','Australia','South America','Asia'],correct:2},
+      {text:'Capital of Australia is:',options:['Sydney','Melbourne','Brisbane','Canberra'],correct:3},
+    ]
+  },
+  'English': {
+    medium: [
+      {text:'Which is a synonym for "happy"?',options:['Sad','Joyful','Angry','Tired'],correct:1},
+      {text:'The past tense of "run" is:',options:['Runned','Ran','Running','Runs'],correct:1},
+      {text:'Which word is a noun?',options:['Quickly','Beautiful','Elephant','Run'],correct:2},
+      {text:'What does "metaphor" mean?',options:['Comparison','Exaggeration','Repetition','Irony'],correct:0},
+      {text:'"To be or not to be" is from:',options:['Macbeth','Hamlet','Romeo','Othello'],correct:1},
+      {text:'Vowels are:',options:['a,e,i,o,u','b,c,d,f,g','h,j,k,l,m','All letters'],correct:0},
+    ]
+  },
+  'Computer Science': {
+    medium: [
+      {text:'HTML stands for:',options:['Hyper Text Machine Language','Hyper Text Markup Language','High Tech Machine Logic','Home Tool Markup Language'],correct:1},
+      {text:'What is the time complexity of binary search?',options:['O(n)','O(log n)','O(n²)','O(1)'],correct:1},
+      {text:'Which data structure uses LIFO?',options:['Queue','Stack','List','Array'],correct:1},
+      {text:'Primary key ensures:',options:['Relationships','Uniqueness','Sorting','Backup'],correct:1},
+      {text:'JavaScript runs on:',options:['Server','Database','Browser','Network'],correct:2},
+      {text:'What does API stand for?',options:['Application Programming Interface','Advanced Programming Input','Application Process Integration','Automated Programming Interface'],correct:0},
+    ]
+  },
+  'General Knowledge': {
+    medium: [
+      {text:'Which planet is known as the Red Planet?',options:['Venus','Jupiter','Mars','Saturn'],correct:2},
+      {text:'How many sides does a hexagon have?',options:['5','6','7','8'],correct:1},
+      {text:'The chemical symbol for Gold is:',options:['Go','Gd','Au','Ag'],correct:2},
+      {text:'Which is the longest river in the world?',options:['Amazon','Nile','Yangtze','Mississippi'],correct:1},
+      {text:'How many strings does a violin have?',options:['4','5','6','7'],correct:0},
+      {text:'The Great Wall of China is in:',options:['Japan','Korea','China','Thailand'],correct:2},
+    ]
+  }
+};
+
+// ===================== INIT =====================
+function initTeacher(){
+  currentUser = DB.get('currentUser');
+  if(!currentUser){window.location.href = 'index.html'; return;}
+  updateNav();
+  renderTeacherDashboard();
+}
+
+function updateNav(){
+  const navActions = document.getElementById('nav-actions');
+  const navLinks = document.getElementById('nav-links');
+  navActions.innerHTML = `<span style="color:var(--text2);font-size:13px">👤 ${currentUser.name}</span><button class="btn btn-secondary btn-sm" onclick="doLogout()">Logout</button>`;
+  navLinks.innerHTML = `<a href="#" onclick="location.href='index.html'">Home</a>`;
+}
+
+// ===================== AUTH =====================
+function doLogout(){
+  DB.set('currentUser', null);
+  showToast('Logged out successfully.', 'info');
+  window.location.href = 'index.html';
+}
+
+// ===================== TEACHER DASHBOARD =====================
+function renderTeacherDashboard(){
+  document.getElementById('t-welcome').textContent = `Welcome, ${currentUser.name}! 👨‍🏫`;
+  const quizzes = (DB.get('quizzes')||[]).filter(q=>q.teacherId===currentUser.id);
+  const results = DB.get('results')||[];
+  const myQuizIds = quizzes.map(q=>q.id);
+  const myResults = results.filter(r=>myQuizIds.includes(r.quizId));
+  const students = [...new Set(myResults.map(r=>r.studentId))];
+  document.getElementById('t-stat-cards').innerHTML = `
+    <div class="stat-card" data-icon="📚"><div class="stat-card-label">Total Quizzes</div><div class="stat-card-num">${quizzes.length}</div></div>
+    <div class="stat-card" data-icon="👥"><div class="stat-card-label">Students Attempted</div><div class="stat-card-num">${students.length}</div></div>
+    <div class="stat-card" data-icon="📝"><div class="stat-card-label">Total Attempts</div><div class="stat-card-num">${myResults.length}</div></div>
+    <div class="stat-card" data-icon="📊"><div class="stat-card-label">Avg Class Score</div><div class="stat-card-num">${myResults.length?Math.round(myResults.reduce((a,b)=>a+b.pct,0)/myResults.length):0}%</div></div>
+  `;
+  document.getElementById('t-recent-quizzes').innerHTML = quizzes.slice(-3).reverse().map(q=>renderTeacherQuizCard(q)).join('')||'<div class="card"><p style="color:var(--text2)">No quizzes yet. <a href="#" onclick="sTeacherTab(\'create\')" style="color:var(--accent)">Create your first quiz!</a></p></div>';
+  renderTeacherQuizList();
+  renderTeacherPerf();
+  renderTeacherLeaderboard();
+}
+
+function renderTeacherQuizCard(q){
+  return`<div class="quiz-card">
+    <div class="quiz-card-info">
+      <h3>${q.title}</h3>
+      <div class="quiz-card-meta">
+        <span class="badge badge-blue">${q.subject}</span>
+        <span class="badge ${q.difficulty==='Easy'?'badge-teal':q.difficulty==='Medium'?'badge-accent':'badge-red'}">${q.difficulty}</span>
+        <span>📝 ${q.questions.length} questions</span>
+        <span>⏱ ${q.timeLimit} min</span>
+      </div>
+    </div>
+    <div class="quiz-card-actions">
+      <button class="btn btn-secondary btn-sm" onclick="editQuiz('${q.id}')">✏️ Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteQuiz('${q.id}')">🗑 Delete</button>
+    </div>
+  </div>`;
+}
+
+function renderTeacherQuizList(){
+  const quizzes = (DB.get('quizzes')||[]).filter(q=>q.teacherId===currentUser.id);
+  document.getElementById('t-quiz-list').innerHTML = quizzes.length?quizzes.map(q=>renderTeacherQuizCard(q)).join(''):'<div class="card"><p style="color:var(--text2)">No quizzes yet.</p></div>';
+}
+
+function renderTeacherPerf(){
+  const quizzes = (DB.get('quizzes')||[]).filter(q=>q.teacherId===currentUser.id);
+  const myQuizIds = quizzes.map(q=>q.id);
+  const results = (DB.get('results')||[]).filter(r=>myQuizIds.includes(r.quizId));
+  document.getElementById('t-perf-tbody').innerHTML = results.length?results.reverse().map(r=>`
+    <tr>
+      <td style="font-weight:600">${r.studentName}</td>
+      <td>${r.quizTitle}</td>
+      <td><span class="badge badge-blue">${r.subject}</span></td>
+      <td>${r.score} / ${r.total}</td>
+      <td><span style="font-weight:700;color:${r.pct>=70?'var(--accent2)':r.pct>=50?'var(--accent3)':'#e74c3c'}">${r.pct}%</span></td>
+      <td style="color:var(--text2)">${new Date(r.date).toLocaleDateString()}</td>
+    </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:32px">No attempts yet.</td></tr>';
+}
+
+function renderTeacherLeaderboard(){
+  const filterEl = document.getElementById('t-lb-quiz-filter');
+  const quizzes = (DB.get('quizzes')||[]).filter(q=>q.teacherId===currentUser.id);
+  filterEl.innerHTML = '<option value="">All My Quizzes</option>'+quizzes.map(q=>`<option value="${q.id}">${q.title}</option>`).join('');
+  const selQuiz = filterEl.value;
+  const myQuizIds = quizzes.map(q=>q.id);
+  let results = (DB.get('results')||[]).filter(r=>myQuizIds.includes(r.quizId));
+  if(selQuiz) results = results.filter(r=>r.quizId===selQuiz);
+  const map = {};
+  results.forEach(r=>{if(!map[r.studentId]||map[r.studentId].pct<r.pct)map[r.studentId]={name:r.studentName,pct:r.pct};});
+  const sorted = Object.values(map).sort((a,b)=>b.pct-a.pct);
+  const listEl = document.getElementById('t-lb-list');
+  if(!sorted.length){listEl.innerHTML = '<div class="card"><p style="color:var(--text2)">No results yet.</p></div>';return;}
+  listEl.innerHTML = sorted.map((e,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${['gold','silver','bronze'][i]||''}">${i<3?['🥇','🥈','🥉'][i]:i+1}</div>
+      <div class="lb-avatar" style="background:${['#4f8ef7','#f5b800','#00d4aa','#e74c3c','#9b59b6'][i%5]}">${e.name[0].toUpperCase()}</div>
+      <div class="lb-name">${e.name}</div>
+      <div class="lb-score">${e.pct}%</div>
+    </div>`).join('');
+}
+
+// ===================== TAB SWITCHING =====================
+function sTeacherTab(tab){
+  ['overview','myquizzes','create','students','leaderboard'].forEach(t=>{
+    document.getElementById('t-'+t).classList.toggle('hidden',t!==tab);
+    document.getElementById('t-tab-'+t).classList.toggle('active',t===tab);
+  });
+  if(tab==='myquizzes')renderTeacherQuizList();
+  if(tab==='students')renderTeacherPerf();
+  if(tab==='leaderboard')renderTeacherLeaderboard();
+  if(tab==='create'&&!editingQuizId)resetQuizForm();
+}
+
+// ===================== QUIZ BUILDER =====================
+function addQuestion(data){
+  questionCount++;
+  const idx = questionCount;
+  const qd = data||{text:'',options:['','','',''],correct:0};
+  const optHtml = ['A','B','C','D'].map((l,i)=>`
+    <div class="option-row">
+      <input type="radio" class="option-radio" name="correct-${idx}" value="${i}" ${qd.correct===i?'checked':''} id="r-${idx}-${i}">
+      <input class="input" style="flex:1" type="text" value="${qd.options[i]||''}" placeholder="Option ${l}" id="opt-${idx}-${i}">
+    </div>`).join('');
+  const el = document.createElement('div');
+  el.className = 'question-block';
+  el.id = 'qb-'+idx;
+  el.innerHTML = `
+    <div class="question-num">Question ${idx}</div>
+    <div class="form-group">
+      <label class="label">Question Text *</label>
+      <textarea class="input" id="qtxt-${idx}" placeholder="Enter your question...">${qd.text}</textarea>
+    </div>
+    <div class="label" style="margin-bottom:10px">Options (select correct answer with radio button)</div>
+    ${optHtml}
+    <button class="remove-q" onclick="removeQuestion(${idx})">×</button>`;
+  document.getElementById('questions-container').appendChild(el);
+}
+
+function removeQuestion(idx){
+  const el = document.getElementById('qb-'+idx);
+  if(el)el.remove();
+}
+
+function addRandomQuestions(){
+  // Get the selected subject from the form
+  const selectedSubject = document.getElementById('q-subject').value;
+
+  // Validate: subject must be selected
+  if(!selectedSubject){
+    showToast('Please select a subject first.','error');
+    return;
+  }
+
+  // Validate: subject exists in question bank
+  if(!QUESTION_BANK[selectedSubject]){
+    showToast(`No question bank available for ${selectedSubject}.`,'error');
+    return;
+  }
+
+  // Get medium-level questions for the selected subject
+  const mediumQuestions = QUESTION_BANK[selectedSubject].medium;
+
+  // Validate: medium questions exist
+  if(!mediumQuestions || mediumQuestions.length === 0){
+    showToast(`No medium-level questions available for ${selectedSubject}.`,'error');
+    return;
+  }
+
+  // Randomly select 3-5 questions from the available medium questions
+  const numberOfQuestionsToAdd = Math.min(5, Math.max(3, mediumQuestions.length));
+  const selectedQuestions = selectRandomQuestions(mediumQuestions, numberOfQuestionsToAdd);
+
+  // Shuffle selected questions for randomness
+  const shuffledQuestions = shuffleArray([...selectedQuestions]);
+
+  // Add each selected question to the quiz builder
+  shuffledQuestions.forEach(question => {
+    addQuestion(question);
+  });
+
+  showToast(`✨ Added ${shuffledQuestions.length} medium-level questions for ${selectedSubject}!`,'success');
+}
+
+// ===================== HELPER FUNCTIONS FOR GENERATOR =====================
+/**
+ * Selects a random subset of questions from an array
+ * @param {Array} questions - Array of question objects
+ * @param {number} count - Number of questions to select
+ * @returns {Array} - Array of randomly selected questions
+ */
+function selectRandomQuestions(questions, count) {
+  // Create a copy to avoid modifying the original array
+  const copied = [...questions];
+  const selected = [];
+
+  for (let i = 0; i < count && copied.length > 0; i++) {
+    const randomIndex = Math.floor(Math.random() * copied.length);
+    selected.push(copied[randomIndex]);
+    // Remove the selected question to avoid duplicates
+    copied.splice(randomIndex, 1);
+  }
+
+  return selected;
+}
+
+/**
+ * Shuffles an array using the Fisher-Yates algorithm
+ * @param {Array} array - Array to shuffle
+ * @returns {Array} - Shuffled array
+ */
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function getQuestionsFromForm(){
+  const questions = [];
+  document.querySelectorAll('.question-block').forEach(block=>{
+    const idx = block.id.replace('qb-','');
+    const text = document.getElementById('qtxt-'+idx)?.value.trim();
+    const options = ['A','B','C','D'].map((_,i)=>document.getElementById('opt-'+idx+'-'+i)?.value.trim()||'');
+    const correctEl = document.querySelector(`input[name="correct-${idx}"]:checked`);
+    const correct = correctEl?parseInt(correctEl.value):0;
+    if(text) questions.push({id:'qq'+Date.now()+Math.random(),text,options,correct});
+  });
+  return questions;
+}
+
+function saveQuiz(){
+  const title = document.getElementById('q-title').value.trim();
+  const subject = document.getElementById('q-subject').value;
+  const timeLimit = parseInt(document.getElementById('q-time').value);
+  const difficulty = document.getElementById('q-difficulty').value;
+  const desc = document.getElementById('q-desc').value.trim();
+  if(!title||!subject||!timeLimit){showToast('Please fill all required fields.','error');return;}
+  const questions = getQuestionsFromForm();
+  if(questions.length<1){showToast('Add at least 1 question.','error');return;}
+  const quizzes = DB.get('quizzes')||[];
+  const eid = document.getElementById('edit-quiz-id').value;
+  if(eid){
+    const idx = quizzes.findIndex(q=>q.id===eid);
+    if(idx>-1){quizzes[idx]={...quizzes[idx],title,subject,timeLimit,difficulty,desc,questions};DB.set('quizzes',quizzes);showToast('Quiz updated! ✓','success');}
+  } else {
+    const quiz = {id:'q'+Date.now(),title,subject,timeLimit,difficulty,desc,questions,teacherId:currentUser.id};
+    quizzes.push(quiz);DB.set('quizzes',quizzes);showToast('Quiz created! 🎉','success');
+  }
+  editingQuizId = null;
+  resetQuizForm();
+  sTeacherTab('myquizzes');
+}
+
+function resetQuizForm(){
+  editingQuizId = null;
+  document.getElementById('edit-quiz-id').value = '';
+  document.getElementById('q-title').value = '';
+  document.getElementById('q-subject').value = '';
+  document.getElementById('q-time').value = '';
+  document.getElementById('q-difficulty').value = 'Medium';
+  document.getElementById('q-desc').value = '';
+  document.getElementById('questions-container').innerHTML = '';
+  document.getElementById('create-title').textContent = 'Create New Quiz';
+  questionCount = 0;
+  addQuestion();
+}
+
+function editQuiz(id){
+  const quiz = (DB.get('quizzes')||[]).find(q=>q.id===id);
+  if(!quiz)return;
+  sTeacherTab('create');
+  editingQuizId = id;
+  document.getElementById('edit-quiz-id').value = id;
+  document.getElementById('q-title').value = quiz.title;
+  document.getElementById('q-subject').value = quiz.subject;
+  document.getElementById('q-time').value = quiz.timeLimit;
+  document.getElementById('q-difficulty').value = quiz.difficulty;
+  document.getElementById('q-desc').value = quiz.desc||'';
+  document.getElementById('create-title').textContent = 'Edit Quiz';
+  document.getElementById('questions-container').innerHTML = '';
+  questionCount = 0;
+  quiz.questions.forEach(q=>addQuestion(q));
+}
+
+function deleteQuiz(id){
+  if(!confirm('Delete this quiz? This action cannot be undone.'))return;
+  let quizzes = DB.get('quizzes')||[];
+  quizzes = quizzes.filter(q=>q.id!==id);
+  DB.set('quizzes',quizzes);
+  showToast('Quiz deleted.','info');
+  renderTeacherDashboard();
+  renderTeacherQuizList();
+}
+
+// ===================== TOAST =====================
+function showToast(msg,type='info'){
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.style.opacity='0',3000);
+  setTimeout(()=>el.remove(),3300);
+}
+
+// ===================== INIT =====================
+initTeacher();
+</script>
+</body>
+</html>

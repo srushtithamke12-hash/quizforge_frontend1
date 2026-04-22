@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Online Quiz Maker System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a1628;
+    --bg2: #0d1f3c;
+    --bg3: #112244;
+    --card: #0f1e38;
+    --card2: #162240;
+    --accent: #f5b800;
+    --accent2: #00d4aa;
+    --accent3: #4f8ef7;
+    --text: #e8f0fe;
+    --text2: #8ba5cc;
+    --border: rgba(79,142,247,0.18);
+    --shadow: 0 8px 40px rgba(0,0,0,0.5);
+    --radius: 16px;
+    --radius2: 10px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--accent3);border-radius:3px}
+
+  /* ===== UTILITY ===== */
+  .hidden{display:none!important}
+  .page{min-height:100vh}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border:none;border-radius:50px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;transition:all .25s;text-decoration:none}
+  .btn-primary{background:var(--accent);color:#0a1628}
+  .btn-primary:hover{background:#ffc929;transform:translateY(-2px);box-shadow:0 6px 24px rgba(245,184,0,.35)}
+  .btn-secondary{background:transparent;color:var(--text);border:1.5px solid var(--border)}
+  .btn-secondary:hover{border-color:var(--accent3);color:var(--accent3)}
+  .btn-teal{background:var(--accent2);color:#0a1628}
+  .btn-teal:hover{background:#00e8bb;transform:translateY(-2px)}
+  .btn-sm{padding:6px 16px;font-size:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius2);padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .2s}
+  .input:focus{border-color:var(--accent3)}
+  .input::placeholder{color:var(--text2)}
+  .label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--text2)}
+  .form-group{margin-bottom:18px}
+  select.input option{background:var(--bg2)}
+  textarea.input{resize:vertical;min-height:80px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:768px){.grid2{grid-template-columns:1fr}}
+
+  /* ===== NAVBAR ===== */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;height:70px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,22,40,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+  .nav-logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;text-decoration:none;color:var(--text)}
+  .nav-logo span{color:var(--accent)}
+  .nav-logo-icon{width:38px;height:38px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .nav-links{display:flex;align-items:center;gap:30px}
+  .nav-links a{color:var(--text2);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-actions{display:flex;gap:12px;align-items:center}
+
+  /* ===== HOME PAGE ===== */
+  .hero{min-height:100vh;display:flex;align-items:center;padding:0 80px;position:relative;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(79,142,247,.08) 0%,transparent 70%),radial-gradient(ellipse 50% 50% at 30% 80%,rgba(0,212,170,.06) 0%,transparent 60%),var(--bg)}
+  .hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234f8ef7' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+  .hero-content{flex:1;max-width:600px;z-index:1}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,184,0,.1);border:1px solid rgba(245,184,0,.25);border-radius:50px;padding:6px 16px;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:28px;text-transform:uppercase}
+  .hero h1{font-size:clamp(38px,5vw,64px);font-weight:800;line-height:1.1;margin-bottom:20px}
+  .hero h1 em{color:var(--accent);font-style:normal}
+  .hero h1 strong{color:var(--accent2);font-weight:800}
+  .hero-sub{font-size:16px;color:var(--text2);line-height:1.7;max-width:440px;margin-bottom:36px}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px}
+  .hero-stats{display:flex;gap:32px}
+  .stat{text-align:left}
+  .stat-num{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text)}
+  .stat-num span{color:var(--accent)}
+  .stat-label{font-size:12px;color:var(--text2);margin-top:2px}
+  .hero-visual{flex:1;display:flex;justify-content:center;align-items:center;position:relative;min-height:500px}
+  .orbit-container{position:relative;width:340px;height:340px}
+  .orbit-ring{position:absolute;border:1px solid rgba(79,142,247,.2);border-radius:50%;animation:spin linear infinite}
+  .orbit-ring:nth-child(1){inset:0;animation-duration:20s}
+  .orbit-ring:nth-child(2){inset:30px;animation-duration:15s;animation-direction:reverse}
+  .orbit-ring:nth-child(3){inset:60px;animation-duration:10s}
+  .robot-body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;animation:float 3s ease-in-out infinite}
+  .orbit-dot{position:absolute;width:10px;height:10px;background:var(--accent);border-radius:50%;top:50%;left:0;margin-top:-5px;margin-left:-5px;transform-origin:170px 5px;animation:orbit 8s linear infinite}
+  .orbit-dot:nth-child(4){background:var(--accent2);animation-duration:12s;animation-direction:reverse;transform-origin:170px 5px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+
+  /* ===== FEATURES ===== */
+  .features{padding:100px 80px;background:var(--bg2)}
+  .section-header{text-align:center;margin-bottom:60px}
+  .section-header h2{font-size:clamp(28px,4vw,44px);font-weight:800;margin-bottom:14px}
+  .section-header p{color:var(--text2);font-size:16px;max-width:500px;margin:0 auto}
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+  .feat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:all .3s;position:relative;overflow:hidden}
+  .feat-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(circle at 30% 30%,rgba(79,142,247,.08),transparent 60%)}
+  .feat-card:hover::before{opacity:1}
+  .feat-card:hover{transform:translateY(-4px);border-color:rgba(79,142,247,.35)}
+  .feat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}
+  .feat-card h3{font-size:18px;font-weight:700;margin-bottom:10px}
+  .feat-card p{color:var(--text2);font-size:14px;line-height:1.6}
+
+  /* ===== CTA ===== */
+  .cta-section{padding:100px 80px;text-align:center;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(79,142,247,.07) 0%,transparent 70%)}
+  .cta-section h2{font-size:clamp(28px,4vw,48px);font-weight:800;margin-bottom:16px}
+  .cta-section p{color:var(--text2);font-size:16px;margin-bottom:36px}
+  .cta-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+  /* ===== FOOTER ===== */
+  footer{padding:30px 80px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;color:var(--text2);font-size:13px}
+
+  /* ===== AUTH PAGES ===== */
+  .auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:100px 20px 40px;background:radial-gradient(ellipse 60% 60% at 50% 30%,rgba(79,142,247,.07),transparent 70%),var(--bg)}
+  .auth-box{width:100%;max-width:440px}
+  .auth-box h2{font-size:28px;font-weight:800;margin-bottom:6px}
+  .auth-box .subtitle{color:var(--text2);font-size:14px;margin-bottom:32px}
+  .auth-box .subtitle a{color:var(--accent3);text-decoration:none}
+  .role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+  .role-tab{padding:12px;border:1.5px solid var(--border);border-radius:var(--radius2);text-align:center;cursor:pointer;font-weight:600;font-size:14px;color:var(--text2);transition:all .2s;background:transparent}
+  .role-tab.active{border-color:var(--accent);color:var(--accent);background:rgba(245,184,0,.08)}
+  .auth-error{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);border-radius:8px;padding:10px 14px;color:#e74c3c;font-size:13px;margin-bottom:16px}
+  .auth-success{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.3);border-radius:8px;padding:10px 14px;color:var(--accent2);font-size:13px;margin-bottom:16px}
+
+  /* ===== TOAST ===== */
+  .toast{position:fixed;bottom:28px;right:28px;z-index:999;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;font-size:14px;box-shadow:var(--shadow);animation:slideInRight .3s ease;max-width:320px}
+  @keyframes slideInRight{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .toast.success{border-left:3px solid var(--accent2)}
+  .toast.error{border-left:3px solid #e74c3c}
+  .toast.info{border-left:3px solid var(--accent3)}
+
+  /* responsive */
+  @media(max-width:900px){
+    nav{padding:0 20px}
+    .hero{padding:0 20px;flex-direction:column;text-align:center;padding-top:100px}
+    .hero-stats{justify-content:center}
+    .hero-actions{justify-content:center}
+    .hero-visual{min-height:300px}
+    .features,.cta-section{padding:60px 20px}
+    footer{padding:20px;flex-direction:column;gap:10px;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="main-nav">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">🧠</div>
+    Quiz<span>Forge</span>
+  </a>
+  <div class="nav-links" id="nav-links">
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#features">Features</a>
+  </div>
+  <div class="nav-actions" id="nav-actions">
+    <button class="btn btn-secondary" onclick="showPage('login')">Login</button>
+    <button class="btn btn-primary" onclick="showPage('register')">Register</button>
+  </div>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<div id="page-home" class="page">
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🎓 Smart Learning Platform</div>
+      <h1>We Play and <em>Learn</em><br>Who said <strong>Education</strong><br>is Boring?!</h1>
+      <p class="hero-sub">"For the most formative years of Brain development, never compromise with personal attention and Sensorial Learning"</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="showPage('register')" style="font-size:16px;padding:14px 30px">🚀 Get Started Free</button>
+        <button class="btn btn-secondary" onclick="showPage('login')" style="font-size:16px;padding:14px 30px">Login</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">10K<span>+</span></div><div class="stat-label">Quizzes Created</div></div>
+        <div class="stat"><div class="stat-num">50K<span>+</span></div><div class="stat-label">Students Active</div></div>
+        <div class="stat"><div class="stat-num">99<span>%</span></div><div class="stat-label">Satisfaction Rate</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="orbit-container">
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring"></div>
+        <div class="orbit-dot"></div>
+        <div class="orbit-dot" style="background:var(--accent2);animation-duration:14s;animation-direction:reverse"></div>
+        <div class="robot-body">🤖</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-header">
+      <h2>Everything You Need to <em style="color:var(--accent);font-style:normal">Quiz Smarter</em></h2>
+      <p>Powerful tools for teachers and an engaging experience for students</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(245,184,0,.12);color:var(--accent)">⏱️</div>
+        <h3>Timer-Based Quizzes</h3>
+        <p>Real-time countdown timer keeps students on their toes. Auto-submit when time runs out.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(0,212,170,.12);color:var(--accent2)">🎲</div>
+        <h3>Random Question Generator</h3>
+        <p>Shuffle questions for every attempt to ensure academic integrity and varied experiences.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(79,142,247,.12);color:var(--accent3)">📊</div>
+        <h3>Performance Analytics</h3>
+        <p>Detailed score breakdowns, progress charts, and subject-wise performance insights.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(245,184,0,.12);color:var(--accent)">🏆</div>
+        <h3>Leaderboard System</h3>
+        <p>Gamified rankings motivate students to perform better and compete healthily.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(0,212,170,.12);color:var(--accent2)">📚</div>
+        <h3>Subject Categories</h3>
+        <p>Organize quizzes by subject. Students can browse and attempt quizzes by topic.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(79,142,247,.12);color:var(--accent3)">🔐</div>
+        <h3>Role-Based Access</h3>
+        <p>Separate dashboards for teachers and students with appropriate permissions and views.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Ready to Transform <em style="color:var(--accent);font-style:normal">Learning?</em></h2>
+    <p>Join thousands of teachers and students already using QuizForge</p>
+    <div class="cta-btns">
+      <button class="btn btn-primary" onclick="showPage('register')" style="font-size:15px;padding:14px 32px">Register as Student</button>
+      <button class="btn btn-teal" onclick="showPage('register')" style="font-size:15px;padding:14px 32px">Register as Teacher</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 QuizForge — Online Quiz Maker System</span>
+    <span style="color:var(--text2)">Built with ❤️ for better education</span>
+  </footer>
+</div>
+
+<!-- ===== REGISTER PAGE ===== -->
+<div id="page-register" class="page hidden">
+  <div class="auth-page">
+    <div class="auth-box">
+      <h2>Create Account</h2>
+      <p class="subtitle">Already have an account? <a href="#" onclick="showPage('login')">Sign in</a></p>
+      <div class="role-tabs">
+        <div class="role-tab active" id="tab-student" onclick="selectRole('student')">🎓 Student</div>
+        <div class="role-tab" id="tab-teacher" onclick="selectRole('teacher')">👨‍🏫 Teacher</div>
+      </div>
+      <div id="reg-error" class="auth-error hidden"></div>
+      <div id="reg-success" class="auth-success hidden"></div>
+      <div class="form-group">
+        <label class="label">Full Name</label>
+        <input class="input" id="reg-name" type="text" placeholder="Enter your full name">
+      </div>
+      <div class="form-group">
+        <label class="label">Email Address</label>
+        <input class="input" id="reg-email" type="email" placeholder="Enter your email">
+      </div>
+      <div class="form-group">
+        <label class="label">Password</label>
+        <input class="input" id="reg-password" type="password" placeholder="Create a strong password">
+      </div>
+      <div class="form-group" id="reg-subject-group" style="display:none">
+        <label class="label">Subject Specialization (Teacher)</label>
+        <input class="input" id="reg-subject" type="text" placeholder="e.g. Mathematics, Physics">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px" onclick="doRegister()">Create Account →</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px"><a href="#" onclick="showPage('home')" style="color:var(--text2);text-decoration:none">← Back to Home</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="page-login" class="page hidden">
+  <div class="auth-page">
+    <div class="auth-box">
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Don't have an account? <a href="#" onclick="showPage('register')">Sign up</a></p>
+      <div id="login-error" class="auth-error hidden"></div>
+      <div class="form-group">
+        <label class="label">Email Address</label>
+        <input class="input" id="login-email" type="email" placeholder="Enter your email">
+      </div>
+      <div class="form-group">
+        <label class="label">Password</label>
+        <input class="input" id="login-password" type="password" placeholder="Enter your password">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px" onclick="doLogin()">Sign In →</button>
+      <div style="margin-top:20px;padding:14px;background:var(--card2);border-radius:10px;font-size:12px;color:var(--text2);line-height:1.8">
+        <strong style="color:var(--text)">Demo Credentials:</strong><br>
+        Teacher: teacher@demo.com / demo123<br>
+        Student: student@demo.com / demo123
+      </div>
+      <p style="text-align:center;margin-top:16px;font-size:13px"><a href="#" onclick="showPage('home')" style="color:var(--text2);text-decoration:none">← Back to Home</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container"></div>
+
+<script>
+// ===================== DATA STORE =====================
+const DB = {
+  get(k){try{return JSON.parse(localStorage.getItem('qf_'+k))||null}catch{return null}},
+  set(k,v){localStorage.setItem('qf_'+k,JSON.stringify(v))},
+  push(k,item){const arr=this.get(k)||[];arr.push(item);this.set(k,arr);return arr},
+};
+
+// ===================== SEED DEMO DATA =====================
+function seedDemoData(){
+  if(DB.get('seeded')) return;
+  const users=[
+    {id:'u1',name:'Dr. Sarah Johnson',email:'teacher@demo.com',password:'demo123',role:'teacher',subject:'Mathematics'},
+    {id:'u2',name:'Alex Chen',email:'student@demo.com',password:'demo123',role:'student'}
+  ];
+  DB.set('users',users);
+  const quizzes=[
+    {id:'q1',title:'Basic Algebra Fundamentals',subject:'Mathematics',teacherId:'u1',timeLimit:15,difficulty:'Easy',desc:'Test your algebra basics',questions:[
+      {id:'qq1',text:'What is x if 2x + 4 = 10?',options:['x=2','x=3','x=4','x=5'],correct:1},
+      {id:'qq2',text:'Simplify: 3(x + 2) - 2x',options:['x+6','x+4','5x+6','x+2'],correct:0},
+      {id:'qq3',text:'What is the value of x² when x = 5?',options:['10','25','15','30'],correct:1},
+      {id:'qq4',text:'Solve: x/4 = 3',options:['x=7','x=12','x=9','x=16'],correct:1},
+      {id:'qq5',text:'Factor: x² - 9',options:['(x-3)(x+3)','(x+9)(x-1)','(x-9)(x+1)','(x+3)²'],correct:0},
+    ]},
+    {id:'q2',title:'World History Quiz',subject:'History',teacherId:'u1',timeLimit:20,difficulty:'Medium',desc:'Key events in world history',questions:[
+      {id:'qq6',text:'In what year did World War II end?',options:['1943','1944','1945','1946'],correct:2},
+      {id:'qq7',text:'Who was the first President of the United States?',options:['John Adams','Thomas Jefferson','George Washington','Abraham Lincoln'],correct:2},
+      {id:'qq8',text:'The French Revolution began in which year?',options:['1776','1789','1799','1804'],correct:1},
+      {id:'qq9',text:'Which empire was known as the "Empire on which the sun never sets"?',options:['Roman Empire','Mongol Empire','British Empire','Ottoman Empire'],correct:2},
+      {id:'qq10',text:'The Berlin Wall fell in which year?',options:['1985','1987','1989','1991'],correct:2},
+    ]},
+    {id:'q3',title:'Physics: Mechanics',subject:'Physics',teacherId:'u1',timeLimit:25,difficulty:'Hard',desc:'Classical mechanics fundamentals',questions:[
+      {id:'qq11',text:'What is Newton\'s Second Law of Motion?',options:['F = ma','E = mc²','PV = nRT','F = Gm₁m₂/r²'],correct:0},
+      {id:'qq12',text:'The unit of force is:',options:['Joule','Watt','Newton','Pascal'],correct:2},
+      {id:'qq13',text:'A ball is dropped from rest. Its velocity after 3s (g=10 m/s²) is:',options:['10 m/s','20 m/s','30 m/s','40 m/s'],correct:2},
+      {id:'qq14',text:'Work = Force × ___',options:['Time','Mass','Displacement','Velocity'],correct:2},
+      {id:'qq15',text:'Which has more momentum: 2kg at 5m/s or 1kg at 12m/s?',options:['2kg object','1kg object','Equal momentum','Cannot determine'],correct:1},
+    ]},
+  ];
+  DB.set('quizzes',quizzes);
+  const results=[
+    {id:'r1',studentId:'u2',studentName:'Alex Chen',quizId:'q1',quizTitle:'Basic Algebra Fundamentals',subject:'Mathematics',score:4,total:5,pct:80,date:new Date(Date.now()-86400000*2).toISOString(),answers:{qq1:1,qq2:0,qq3:1,qq4:1,qq5:3}},
+    {id:'r2',studentId:'u2',studentName:'Alex Chen',quizId:'q2',quizTitle:'World History Quiz',subject:'History',score:3,total:5,pct:60,date:new Date(Date.now()-86400000).toISOString(),answers:{qq6:2,qq7:2,qq8:0,qq9:2,qq10:2}},
+  ];
+  DB.set('results',results);
+  DB.set('seeded',true);
+}
+
+// ===================== STATE =====================
+let selectedRole = 'student';
+
+// ===================== PAGE ROUTING =====================
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  document.getElementById('page-'+page).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+// ===================== AUTH =====================
+function selectRole(role){
+  selectedRole = role;
+  document.getElementById('tab-student').classList.toggle('active',role==='student');
+  document.getElementById('tab-teacher').classList.toggle('active',role==='teacher');
+  document.getElementById('reg-subject-group').style.display = role==='teacher'?'block':'none';
+}
+
+function doRegister(){
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const password = document.getElementById('reg-password').value;
+  const subject = document.getElementById('reg-subject').value.trim();
+  const errEl = document.getElementById('reg-error');
+  const sucEl = document.getElementById('reg-success');
+  errEl.classList.add('hidden');sucEl.classList.add('hidden');
+  if(!name||!email||!password){errEl.textContent='Please fill all required fields.';errEl.classList.remove('hidden');return;}
+  if(password.length<6){errEl.textContent='Password must be at least 6 characters.';errEl.classList.remove('hidden');return;}
+  const users = DB.get('users')||[];
+  if(users.find(u=>u.email===email)){errEl.textContent='Email already registered.';errEl.classList.remove('hidden');return;}
+  const user = {id:'u'+Date.now(),name,email,password,role:selectedRole,subject:selectedRole==='teacher'?subject:undefined};
+  users.push(user);DB.set('users',users);
+  sucEl.textContent='Account created! Redirecting to login...';sucEl.classList.remove('hidden');
+  setTimeout(()=>showPage('login'),1500);
+}
+
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.classList.add('hidden');
+  const users = DB.get('users')||[];
+  const user = users.find(u=>u.email===email&&u.password===password);
+  if(!user){errEl.textContent='Invalid email or password.';errEl.classList.remove('hidden');return;}
+  DB.set('currentUser',user);
+  showToast(`Welcome back, ${user.name}! 👋`,'success');
+  setTimeout(()=>{
+    window.location.href = user.role==='teacher'?'teacher.html':'student.html';
+  },500);
+}
+
+// ===================== TOAST =====================
+function showToast(msg,type='info'){
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.style.opacity='0',3000);
+  setTimeout(()=>el.remove(),3300);
+}
+
+// ===================== INIT =====================
+seedDemoData();
+showPage('home');
+</script>
+</body>
+</html>
